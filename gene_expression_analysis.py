@@ -67,7 +67,7 @@ exclude_columns = [
 
 expression_columns = [
     col for col in numeric_columns
-    if col not in exclude_columns
+    if col != gene_column and col not in exclude_columns
 ]
 
 if len(expression_columns) == 0:
@@ -91,12 +91,16 @@ df["Mean_Expression"] = df[expression_columns].mean(axis=1)
 
 top10 = (
     df[[gene_column, "Mean_Expression"]]
+    .dropna(subset=[gene_column, "Mean_Expression"])
     .sort_values(
         by="Mean_Expression",
         ascending=False
     )
     .head(10)
 )
+
+if top10.empty:
+    raise SystemExit("No rows have both a gene identifier and expression data.")
 
 # Rename columns for clean output
 top10.columns = ["Gene", "Mean_Expression"]
